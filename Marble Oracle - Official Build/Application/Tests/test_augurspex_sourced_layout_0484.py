@@ -54,7 +54,7 @@ def test_sources_and_spacious_layout():
         # sourced-only explicitly to exercise the historical filtering feature.
         if not p.sourced_only:p._toggle_sourced()
         assert p.sourced_only
-        assert p.watch.size()==0  # no assumed initial market availability
+        assert all(p._market_verified(row['symbol']) for row in p.rows), p.rows  # never show unverified rows; fast fixtures may already have answered
         pump(root,lambda:p._market_verified('BTC-USD') and p._market_verified('ETH-USD') and ('AAPL','D') in p._errors)
         root.update()
         assert [row['symbol'] for row in p.rows]==['BTC-USD','ETH-USD'],p.rows

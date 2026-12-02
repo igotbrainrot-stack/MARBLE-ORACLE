@@ -1,6 +1,6 @@
 # Architecture
 
-Marble Oracle is one Python/Tk process. A single window hosts the HOME dashboard, drawn on a canvas, and five workspaces that are ordinary Tk frames laid over it. There is no plugin system, no database and no web view; state is a handful of JSON files in the user's own folders.
+Marble Oracle is one Python/Tk process. A single window hosts the HOME dashboard, drawn on a canvas, and six other workspaces that are ordinary Tk frames laid over it. There is no plugin system, no database and no web view; state is a handful of JSON files in the user's own folders.
 
 ```
 Marble Oracle - Official Build/

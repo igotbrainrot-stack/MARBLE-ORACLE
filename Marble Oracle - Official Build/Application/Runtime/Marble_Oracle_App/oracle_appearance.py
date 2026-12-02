@@ -269,6 +269,16 @@ NAMES = {'HOME': 'Home', 'OGGCULTIST': 'Oggcultist', 'EIDOLITH': 'Eidolith', 'AU
 
 _REGISTERED = set()
 
+class KeepCase(str):
+    """User-provided titles, artists, file names, headlines or other data.
+
+    Modern looks rewrite *interface labels* from Classic capitals to sentence case.
+    Wrap data in KeepCase when passing it to a widget's text option to preserve
+    the user's original spelling. The class stays a str for Tk compatibility.
+    """
+
+
+
 
 def register_terms(words):
     """Add words that stay in capitals in Dark/Light (market symbols such as AAPL, from AUGURSPEX's list)."""
@@ -301,7 +311,7 @@ def install_text_case():
     original = tk.Misc._options
 
     def _options(self, cnf, kw=None):
-        if not isinstance(self, tk.Canvas):
+        if not isinstance(self, tk.Canvas) and not getattr(self, '_marble_keep_case', False):
             # Copies: the caller's dictionaries are left as they were.
             if isinstance(cnf, dict) and isinstance(cnf.get('text'), str):
                 cnf = dict(cnf, text=display(cnf['text']))
@@ -314,7 +324,7 @@ def install_text_case():
 
 def display(text):
     """The label as this appearance writes it: unchanged in Classic; capitals become sentence case in Dark/Light."""
-    if not isinstance(text, str) or not modern():
+    if isinstance(text, KeepCase) or not isinstance(text, str) or not modern():
         return text
     letters = [ch for ch in text if ch.isalpha()]
     if not letters or any(ch.islower() for ch in letters):

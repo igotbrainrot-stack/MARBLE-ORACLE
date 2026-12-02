@@ -3353,14 +3353,64 @@ class WindowApp:
         self.full = want
 
     def _report_callback_error(self, exc_type, exc_value, exc_tb):
-        # Tk silently prints callback exceptions to stderr, which is absent for
-        # console-free Windows pythonw.exe builds. Log them instead.
+        """Log callback errors and show a non-modal notice; the other controls remain usable."""
+        import traceback
+        self._callback_errors += 1
+        details = ''.join(traceback.format_exception(exc_type, exc_value, exc_tb))
+        self._last_callback_details = details
+        self._callback_log_path = os.path.join(state_dir(), 'callback_error.log')
         try:
-            import traceback
-            self._callback_errors += 1
-            with open(os.path.join(state_dir(), 'callback_error.log'), 'a', encoding='utf-8', errors='replace') as f:
-                f.write(time.strftime('%Y-%m-%d %H:%M:%S ') +
-                        ''.join(traceback.format_exception(exc_type, exc_value, exc_tb)) + '\n')
+            with open(self._callback_log_path, 'a', encoding='utf-8', errors='replace') as handle:
+                handle.write(time.strftime('%Y-%m-%d %H:%M:%S ') + details + '\n')
+        except OSError:
+            pass               # e.g. a read-only state directory; still show the notice
+        try:
+            self._show_callback_error_notice()
+        except Exception:
+            pass               # showing an error must never cause a second callback failure
+
+    def _show_callback_error_notice(self):
+        """A visible, dismissible banner with Copy details and Open log actions."""
+        from oggcultist_design_system import COLOR as colour
+        import tkinter as tk
+        if not self.root.winfo_exists():
+            return
+        old = getattr(self, '_callback_notice', None)
+        if old is not None:
+            try:
+                old.destroy()
+            except tk.TclError:
+                pass
+        current = getattr(self.scene, '_which_overlay', lambda: None)()
+        name = {'ogg': 'Oggcultist', 'eido': 'Eidolith', 'aug': 'Augurspex',
+                'ovc': 'Overcast', 'dk': 'Passphrase', 'touch': 'Touch Type'}.get(current, 'Marble Oracle')
+        parent = self.root
+        banner = tk.Frame(parent, bg=colour['raised'], highlightbackground=colour['danger_line'],
+                          highlightthickness=1, padx=12, pady=8)
+        self._callback_notice = banner
+        banner.place(relx=.5, y=8, anchor='n', relwidth=.82)
+        tk.Label(banner, text='Something went wrong in ' + name + '.',
+                 bg=colour['raised'], fg=colour['danger_text'], font=('TkDefaultFont', 10, 'bold'),
+                 anchor='w').pack(side='left', fill='x', expand=True, padx=(0, 10))
+        def copy_details():
+            parent.clipboard_clear()
+            parent.clipboard_append(self._last_callback_details)
+        def open_log():
+            path = getattr(self, '_callback_log_path', '')
+            if not os.path.isfile(path):
+                return
+            if os.name == 'nt':
+                os.startfile(path)
+            else:
+                import subprocess
+                subprocess.Popen(['xdg-open', path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        for caption, action in (('Copy details', copy_details), ('Open log', open_log),
+                                ('Dismiss', banner.destroy)):
+            tk.Button(banner, text=caption, command=action, relief='flat', bd=0, padx=7, pady=3,
+                      bg=colour['control'], fg=colour['text'], cursor='hand2').pack(side='left', padx=3)
+        banner.lift()
+        try:
+            self.scene.say('Error recorded · Copy details or open the log above.', 8)
         except Exception:
             pass
 
