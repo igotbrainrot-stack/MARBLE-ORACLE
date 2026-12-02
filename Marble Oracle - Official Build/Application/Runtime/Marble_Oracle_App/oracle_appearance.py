@@ -16,6 +16,7 @@ and ``MARBLE_ORACLE_ACCENT`` override it for one run (screenshots, tests).
 """
 from __future__ import annotations
 
+import json
 import os
 import sys
 
