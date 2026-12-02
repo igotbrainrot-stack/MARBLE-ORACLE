@@ -1,5 +1,15 @@
 # Handover: Marble Oracle 0.5.5
 
+
+## 0.5.6 navigation stage (2 December 2026; draft)
+
+- Saves/restores standard-window size, position, maximised state and last workspace in an atomic state JSON file; impossible screen coordinates are clamped or centred. Does not interfere with the CRT, wallpaper or fullscreen modes.
+- Adds Ctrl+1–7 workspace switching, Ctrl+, Appearance and Ctrl+/ shortcut reference. Text-entry widgets remain in control of their keystrokes.
+- Adds an accessible scrollable shortcut reference. The embedded Overcast Ctrl+K command palette remains unchanged.
+- Adds deterministic restore and keyboard tests in test_window_shortcuts_0561.py. No user data format is changed.
+
+Verification is via GitHub Actions on the draft branch; physical monitor and multi-monitor checks remain open.
+
 ## 0.5.6 launch-blockers stage (2 December 2026; draft)
 
 This is not a completed release. Stage 1 is on the draft branch claude/marble-oracle-0560-launch-blockers:
