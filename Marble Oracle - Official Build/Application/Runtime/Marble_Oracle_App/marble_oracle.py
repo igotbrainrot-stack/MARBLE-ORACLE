@@ -3086,7 +3086,11 @@ class WindowApp:
             target = {'ogg': 'tab_oggcultist', 'eido': 'tab_eidolith', 'aug': 'tab_augurspex',
                       'ovc': 'tab_overcast', 'dk': 'tab_passphrase', 'touch': 'tab_touch_type'}.get(previous)
             if target is not None:
-                root.after_idle(lambda tab=target: self.scene.act(tab))
+                def restore_workspace(tab=target):
+                    if self.scene.W == 0 or getattr(self.scene, 'need_build', False):
+                        self.scene.resized(*self.canvas_size())
+                    self.scene.act(tab)
+                root.after_idle(restore_workspace)
         self.canvas.bind("<Button-1>", self.scene.on_click)
         self.canvas.bind("<Motion>", self.scene.on_motion)
         self.canvas.bind("<Leave>", lambda _e: self.scene.hover_set(None))

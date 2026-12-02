@@ -30,6 +30,10 @@ assert display('START QUEUE') == 'Start queue'
 
 app = WindowApp(launch_plan(['--selftest', '--no-network'])[1])
 root, scene = app.root, app.scene
+root.geometry('1216x848+0+0')
+root.update()
+# Tk needs its first layout before a workspace can be constructed.
+scene.resized(*app.canvas_size())
 root.update()
 
 label = tk.Label(root, text=KeepCase('HUMBLE.'))
