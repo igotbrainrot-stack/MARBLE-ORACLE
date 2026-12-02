@@ -29,6 +29,10 @@ To change it, choose **Appearance** at the foot of the sidebar or press **A** on
 
 Below 1100 px wide, the sidebar shrinks to an icon rail and the header names the open workspace. Inside the suite, OVERCAST follows the suite's appearance.
 
+## Optional UI asset pack
+
+Marble Oracle can optionally use the separately delivered **Marble Oracle UI Assets V1** ZIP. Extract the pack into `Application/Runtime/Marble_Oracle_App/assets/ui/`, so the extracted root has `assets/ui/manifest.json`. Alternatively, set `MARBLE_ORACLE_UI_PACK` to the folder containing that manifest. Sidebar icons and standard Dark/Light rounded buttons then use the supplied PNGs. If a file is missing, invalid, or Pillow is unavailable, the existing code-drawn interface remains functional. **Classic and all approved branding remain unchanged.** The remaining images are prepared but have not been connected to live widgets yet. No asset pack is downloaded by the app.
+
 ## The seven workspaces
 
 | Tab | What it is for |

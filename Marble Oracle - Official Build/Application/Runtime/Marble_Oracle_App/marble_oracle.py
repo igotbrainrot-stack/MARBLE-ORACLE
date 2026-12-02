@@ -3081,12 +3081,14 @@ class WindowApp:
         root.bind("<Key>", self.scene.on_key)
         import oracle_suite_shortcuts
         oracle_suite_shortcuts.install(self)
+        self._pending_restored_tab = None
         if self._window_state.get('workspace') not in (None, 'home'):
             previous = self._window_state['workspace']
-            target = {'ogg': 'tab_oggcultist', 'eido': 'tab_eidolith', 'aug': 'tab_augurspex',
-                      'ovc': 'tab_overcast', 'dk': 'tab_passphrase', 'touch': 'tab_touch_type'}.get(previous)
-            if target is not None:
-                root.after_idle(lambda tab=target: self.scene.act(tab))
+            self._pending_restored_tab = {'ogg': 'tab_oggcultist', 'eido': 'tab_eidolith',
+                                          'aug': 'tab_augurspex', 'ovc': 'tab_overcast',
+                                          'dk': 'tab_passphrase', 'touch': 'tab_touch_type'}.get(previous)
+        # Restore in run(), after its first scene frame, not here: an idle
+        # callback registered in __init__ may run before the initial layout.
         self.canvas.bind("<Button-1>", self.scene.on_click)
         self.canvas.bind("<Motion>", self.scene.on_motion)
         self.canvas.bind("<Leave>", lambda _e: self.scene.hover_set(None))
@@ -3485,8 +3487,15 @@ class WindowApp:
         except OSError:
             pass
 
+    def _restore_last_workspace(self):
+        tab = getattr(self, '_pending_restored_tab', None)
+        self._pending_restored_tab = None
+        if tab is not None:
+            self.scene.act(tab)
+
     def run(self):
         self.loop()
+        self.root.after_idle(self._restore_last_workspace)
         self.root.after_idle(self._announce_suite_ready)
         try:                                   # 0.4.9.9: the welcome window on first start
             from oracle_suite_guide import maybe_show_welcome
