@@ -1,5 +1,18 @@
 # Handover: Marble Oracle 0.5.5
 
+## 0.5.6 launch-blockers stage (2 December 2026; draft)
+
+This is not a completed release. Stage 1 is on the draft branch claude/marble-oracle-0560-launch-blockers:
+
+- Preserve Oggcultist track/artist metadata and EIDOLITH output filenames in Dark/Light. KeepCase and _marble_keep_case let other data-bearing controls opt out of interface sentence case.
+- Show a non-blocking, dismissible error banner with Copy details and Open log when a Tk callback raises; callback logging remains.
+- Remove the race-sensitive initial-empty assertion in AUGURSPEX's sourced-layout test.
+- Correct README and architecture wording about seven workspaces and Dark/Light sidebar navigation.
+- Add test_launch_blockers_0560.py for the high-severity regressions.
+
+Verification is pending GitHub Actions. This does not claim physical-PC testing, full B/C coverage, or Part A asset integration.
+
+
 22 November 2026 (0.4.9.7: 16 November). For whoever picks this up next, human or AI. Earlier handovers (0.4.9.3 to 0.4.9.5) are in `History/HANDOVER_0.4.9.3-0.4.9.5.md`; this file replaces them.
 
 ## Where things are
@@ -29,7 +42,7 @@
 
 ## State in one paragraph
 
-All six workspaces work, share one page shell and one interaction look (hover, a cream keyboard-focus ring, an amber "current" fill), and HOME can now be used from the keyboard. The whole regression suite passes on GitHub's Linux runner (Tk under Xvfb) and on its Windows runner (native Tk), and since 0.4.9.7 the Windows job is required. **Nothing has been run on a physical PC, and none of the market sources added in 0.4.9.4 has been seen answering live.**
+All seven workspaces work, share one page shell and one interaction look (hover, a cream keyboard-focus ring, an amber "current" fill), and HOME can now be used from the keyboard. The whole regression suite passes on GitHub's Linux runner (Tk under Xvfb) and on its Windows runner (native Tk), and since 0.4.9.7 the Windows job is required. **Nothing has been run on a physical PC, and none of the market sources added in 0.4.9.4 has been seen answering live.**
 
 ## What 0.5.5 changed
 

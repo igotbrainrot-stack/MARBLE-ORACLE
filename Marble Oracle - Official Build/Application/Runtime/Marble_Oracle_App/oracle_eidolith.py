@@ -979,7 +979,7 @@ class EidolithPanel(tk.Frame):
             return
         selected = list(self.convert_list.curselection())
         if not selected:
-            self.name_preview.configure(text='OUTPUT: Select a source file to preview its name.')
+            self.name_preview.configure(text='Output: Select a source file to preview its name.')
             return
         src = self.files[selected[0]]
         single = len(selected) == 1
@@ -991,7 +991,8 @@ class EidolithPanel(tk.Frame):
                                self.resolution.get(), self.name_episode_title.get(), self.name_format_tag.get())
         except (ValueError, KeyError):
             name = '(invalid profile/name)'
-        self.name_preview.configure(text='OUTPUT: ' + name, wraplength=440)
+        self.name_preview.configure(text='Output: ' + name, wraplength=440)
+        self.name_preview._marble_keep_case = True
 
     def _make_output_path(self, src, profile_name, *, name_mode=None, title='', season='', episode=''):
         dest_dir = self.output_var.get().strip() or self.output_dir or os.path.join(os.path.dirname(src), 'Eidolith Outputs')

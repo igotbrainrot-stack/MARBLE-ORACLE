@@ -58,6 +58,10 @@ class NowPlayingBar(ttk.Frame):
         self._title_label.pack(anchor='w')
         self._detail_label = ttk.Label(info, style='NowMuted.TLabel')
         self._detail_label.pack(anchor='w', pady=(2, 0))
+        # This is user metadata, not an interface label: preserve e.g. HUMBLE. and DNA.
+        # The suite's optional text-case hook recognises this marker; standalone Oggcultist ignores it.
+        self._title_label._marble_keep_case = True
+        self._detail_label._marble_keep_case = True
         self._info_left = left
         for var in (self.title_var, self.detail_var):
             var.trace_add('write', lambda *_: self._fit_info())
