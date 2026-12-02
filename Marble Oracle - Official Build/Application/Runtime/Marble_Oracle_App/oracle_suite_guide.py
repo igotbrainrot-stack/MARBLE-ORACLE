@@ -10,7 +10,6 @@ on a small screen. Colours, type and buttons come from the shared shell.
 """
 from __future__ import annotations
 
-import json
 import os
 import tkinter as tk
 
@@ -75,22 +74,17 @@ def _prefs_path():
 
 
 def read_prefs():
-    try:
-        with open(_prefs_path(), encoding='utf-8') as handle:
-            data = json.load(handle)
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    from oracle_assets import load_json
+    data = load_json(PREFS_FILE, {})
+    return data if isinstance(data, dict) else {}
 
 
 def write_prefs(**changes):
+    # A power failure cannot truncate the last good first-start preference.
+    from oracle_assets import save_json
     data = read_prefs()
     data.update(changes)
-    try:
-        with open(_prefs_path(), 'w', encoding='utf-8') as handle:
-            json.dump(data, handle)
-    except OSError:
-        pass                     # a read-only state folder must never stop the suite
+    save_json(PREFS_FILE, data)
 
 
 def should_show_at_start():

@@ -45,12 +45,9 @@ def accents():
 
 
 def read_prefs():
-    try:
-        with open(_prefs_path(), encoding='utf-8') as handle:
-            data = json.load(handle)
-        return data if isinstance(data, dict) else {}
-    except (OSError, ValueError):
-        return {}
+    from oracle_assets import load_json
+    data = load_json(PREFS_FILE, {})
+    return data if isinstance(data, dict) else {}
 
 
 def write_prefs(appearance, accent):
