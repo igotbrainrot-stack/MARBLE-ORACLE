@@ -50,9 +50,18 @@ def pump():
         scene.tick()
 
 scene.act('tab_oggcultist')
-pump()
-bars = [w for w in walk(root) if type(w).__name__ == 'NowPlayingBar']
-assert bars, 'Oggcultist now-playing bar not found'
+import time
+bars = []
+deadline = time.monotonic() + 5
+while time.monotonic() < deadline and not bars:
+    pump()
+    bars = [w for w in walk(root) if type(w).__name__ == 'NowPlayingBar']
+    if not bars:
+        time.sleep(.05)
+if not bars:
+    status = getattr(getattr(scene, 'ogg', None), 'frame', None)
+    detail = status.status.get() if status is not None else 'No Oggcultist panel'
+    raise AssertionError('Oggcultist now-playing bar not found: ' + detail)
 bar = bars[0]
 bar.title_var.set('HUMBLE.')
 bar.detail_var.set('DNA.')

@@ -186,7 +186,7 @@ def section_batch(m, out):
     check('1 jobs ran in list order', order == sorted(order), order)
     check('1 missing input -> FAILED, queue continued', jobs[0]['status'] == 'failed' and 'missing' in jobs[0]['error'])
     check('1 good job after a failure completed', jobs[1]['status'] == 'completed')
-    check('1 corrupt input -> FAILED with ffprobe reason', jobs[2]['status'] == 'failed' and 'ffprobe' in jobs[2]['error'])
+    check('1 corrupt input -> FAILED with ffprobe reason', jobs[2]['status'] == 'failed' and 'ffprobe' in jobs[2]['error'], jobs[2]['error'])
     check('1 truncated input -> FAILED by validation (duration)', jobs[3]['status'] == 'failed'
           and 'duration' in jobs[3]['error'], jobs[3]['error'])
     nv = [j for j in jobs if j['profile'].startswith('NVIDIA')]
