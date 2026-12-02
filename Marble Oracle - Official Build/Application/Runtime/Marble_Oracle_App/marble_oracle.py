@@ -3032,6 +3032,11 @@ class WindowApp:
             w, h = min(REF_W, sw - 40), min(REF_H, sh - 80)
         self.req = (w, h)                   # 1037: the size asked for, used until Tk reports the real one
         self.setup_window(w, h, sw, sh)
+        # Standard window geometry is restored only in the normal non-CRT mode.
+        import oracle_window_state
+        self._window_state = oracle_window_state.read() if oracle_window_state.eligible(opts) else {}
+        if self._window_state:
+            oracle_window_state.apply(root, self._window_state)
         resolve_view(opts)
         # In --fullscreen the root fills the monitor, but the CONTENT canvas
         # is a single native-size CRT frame centred against a black matte.
@@ -3074,6 +3079,14 @@ class WindowApp:
         self.after_id = None
         self._pending = None
         root.bind("<Key>", self.scene.on_key)
+        import oracle_suite_shortcuts
+        oracle_suite_shortcuts.install(self)
+        if self._window_state.get('workspace') not in (None, 'home'):
+            previous = self._window_state['workspace']
+            target = {'ogg': 'tab_oggcultist', 'eido': 'tab_eidolith', 'aug': 'tab_augurspex',
+                      'ovc': 'tab_overcast', 'dk': 'tab_passphrase', 'touch': 'tab_touch_type'}.get(previous)
+            if target is not None:
+                root.after_idle(lambda tab=target: self.scene.act(tab))
         self.canvas.bind("<Button-1>", self.scene.on_click)
         self.canvas.bind("<Motion>", self.scene.on_motion)
         self.canvas.bind("<Leave>", lambda _e: self.scene.hover_set(None))
@@ -3473,6 +3486,8 @@ class WindowApp:
         self.root.mainloop()
 
     def quit(self, *, intentional=True):
+        import oracle_window_state
+        saved_window = oracle_window_state.snapshot(self.root, self.scene) if oracle_window_state.eligible(self.o) else None
         try:
             if self.system_audio is not None:
                 self.system_audio.stop()
@@ -3511,6 +3526,8 @@ class WindowApp:
                             output.write(str(os.getpid()))
                     except OSError:
                         pass
+            if saved_window is not None:
+                oracle_window_state.write(saved_window)
             self.root.destroy()
         except Exception:
             pass

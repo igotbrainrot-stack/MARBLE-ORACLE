@@ -41,7 +41,7 @@ Below 1100 px wide, the sidebar shrinks to an icon rail and the header names the
 | **PASSPHRASE** | Three words, a number and a symbol drawn from the operating system's secure random source. Nothing is saved; a copied phrase is cleared from the clipboard after 60 seconds. |
 | **TOUCH TYPE** | Four typing games with finger guidance and saved best scores. |
 
-Press **F1** (or **Welcome guide** in the sidebar, or **?** beside the tabs in Classic) for the welcome guide. In **Dark** and **Light**, the sidebar always provides **Home** and **Welcome guide**; individual workspace Home buttons are hidden to avoid duplication. **Classic** keeps the top tab strip and each workspace's own **HOME** button. On HOME, **Tab** and **Shift+Tab** step through the controls, **Enter** or **Space** presses the one with the cream ring, and **Escape** puts the ring away. Escape never closes the suite; use the window's close button.
+Press **F1** (or **Welcome guide** in the sidebar, or **?** beside the tabs in Classic) for the welcome guide. In **Dark** and **Light**, the sidebar always provides **Home** and **Welcome guide**; individual workspace Home buttons are hidden to avoid duplication. **Classic** keeps the top tab strip and each workspace's own **HOME** button. Use **Ctrl+1** through **Ctrl+7** to switch workspaces, **Ctrl+,** for Appearance, and **Ctrl+/** for the shortcut guide. On HOME, **Tab** and **Shift+Tab** step through the controls, **Enter** or **Space** presses the one with the cream ring, and **Escape** puts the ring away. Escape never closes the suite; use the window's close button.
 
 ## Market data in one paragraph
 

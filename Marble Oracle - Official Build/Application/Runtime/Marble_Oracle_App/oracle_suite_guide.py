@@ -55,6 +55,9 @@ WORKSPACES = (
 
 SHORTCUTS = (
     ('F1', 'This guide'),
+    ('Ctrl+1…7', 'Switch workspaces'),
+    ('Ctrl+,', 'Appearance'),
+    ('Ctrl+/', 'Shortcut reference'),
     ('Tab / Shift+Tab', 'Move between HOME\'s controls'),
     ('Enter', 'Press the ringed control'),
     ('Escape', 'Leave the ring, or close a window'),
