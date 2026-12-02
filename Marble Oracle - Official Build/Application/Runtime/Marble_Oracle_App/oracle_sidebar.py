@@ -51,6 +51,14 @@ def round_rect(canvas, x0, y0, x1, y1, r, **kw):
 
 def draw_icon(canvas, kind, cx, cy, s, colour, tags):
     """A 16-unit line icon centred on (cx, cy), `s` pixels per unit / 8 (s = icon size in pixels)."""
+    # Optional reviewed PNG icon; preserve the complete canvas-drawn fallback.
+    try:
+        from oracle_ui_pack import icon_photo
+        art = icon_photo(canvas, kind, s, colour)
+        if art is not None:
+            return [canvas.create_image(cx, cy, image=art, anchor='center', tags=tags)]
+    except Exception:
+        pass
     u = s / 16.0
     w = max(1.0, 1.6 * u)
     ids = []
@@ -170,6 +178,7 @@ class SidebarMixin:
         row = max(28, px(36, k))
         self.nav_tabs = {}
         self._side_rows = {}
+        self._side_icon_sizes = {}
         for action, name, _blurb, icon in WORKSPACES:
             self._side_row(action, name, icon, sx0 + px(8, k), y, sx1 - px(8, k), y + row - px(2, k), p, rail=rail)
             y += row
@@ -224,6 +233,7 @@ class SidebarMixin:
         cy = (y0 + y1) / 2.0
         icon_tag = ('chrome', f'sideicon-{action}')
         draw_icon(c, icon, icon_x, cy, size, p['dim'], icon_tag)
+        self._side_icon_sizes[action] = size
         # On the rail the name is not drawn (the header names the open workspace; the hover ring shows where).
         text = c.create_text(icon_x + size / 2.0 + px(10, k), cy, text='' if rail else name, anchor='w',
                              font=self.chrome_font(12, False, False), fill=p['ink'], tags='chrome')
@@ -235,6 +245,8 @@ class SidebarMixin:
     def _update_modern_state(self, active):
         p = oracle_appearance.palette()
         c = self.c
+        icon_names = {a: name for a, _label, _desc, name in WORKSPACES}
+        icon_names.update({a: name for a, _label, name in EXTRAS})
         for action, (pill, text, icon_tag) in getattr(self, '_side_rows', {}).items():
             on = action == active
             try:
@@ -243,7 +255,12 @@ class SidebarMixin:
                 for item in c.find_withtag(icon_tag):
                     kind = c.type(item)
                     colour = p['accent_text'] if on else p['dim']
-                    if kind in ('line',):
+                    if kind == 'image':
+                        from oracle_ui_pack import icon_photo
+                        art = icon_photo(c, icon_names[action], self._side_icon_sizes[action], colour)
+                        if art is not None:
+                            c.itemconfigure(item, image=art)
+                    elif kind in ('line',):
                         c.itemconfigure(item, fill=colour)
                     else:
                         c.itemconfigure(item, outline=colour)

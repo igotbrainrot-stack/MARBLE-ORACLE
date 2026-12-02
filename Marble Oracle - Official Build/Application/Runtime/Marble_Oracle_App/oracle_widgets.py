@@ -709,7 +709,26 @@ class RoundButton(tk.Button):
         elif self._pressed:
             fill = _mix(o['activebackground'] or o['bg'], '#000000', 0.12, self)
         ring = o['highlightcolor'] if (self._focused and int(o['highlightthickness'] or 0) > 0) else None
-        image = rounded_photo(self, w, h, o['radius'], fill, o['ground'], ring=ring)
+        image = None
+        # Use optional reviewed faces only for standard Dark/Light colour roles.
+        # Missing or damaged artwork falls back to the original Tk rendering.
+        if ring is None and int(o['radius']) == 8:
+            try:
+                import oracle_appearance
+                palette = oracle_appearance.palette()
+                if palette is not None:
+                    role = ('primary' if o['bg'] in (palette['accent'], palette['accent_hover'])
+                            else 'secondary' if o['bg'] in (palette['field'], palette['field_hover']) else None)
+                    state = ('disabled' if disabled else 'pressed' if self._pressed
+                             else 'hover' if o['bg'] in (palette['accent_hover'], palette['field_hover']) else 'rest')
+                    if role is not None:
+                        from oracle_ui_pack import button_photo
+                        image = button_photo(self, w, h, role, state, palette['appearance'],
+                                             oracle_appearance.accent())
+            except Exception:
+                image = None
+        if image is None:
+            image = rounded_photo(self, w, h, o['radius'], fill, o['ground'], ring=ring)
         fg = o['disabledforeground'] if disabled else o['fg']
         text = str(o['text'])
         if o['anchor'] in ('w', 'nw', 'sw') and '\n' not in text:

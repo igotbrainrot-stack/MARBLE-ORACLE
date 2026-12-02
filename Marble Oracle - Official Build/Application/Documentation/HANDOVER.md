@@ -1,6 +1,14 @@
 # Handover: Marble Oracle 0.5.5
 
 
+## 0.5.6 optional UI pack stage (2 December 2026; draft)
+
+- `oracle_ui_pack.py` loads offline PNGs enumerated by an optional v1 manifest, with safe fallback.
+- The Dark/Light sidebar uses tintable PNG icons where present; all existing canvas icons remain as fallbacks, and selected icons retain their tint.
+- Standard Dark/Light RoundButton faces can use nine-slice PNGs. Classic, custom colours and keyboard-focus rings retain their code-drawn appearance.
+- A regression test covers small test art and the absence of the optional pack. Most controls, all modal dialogs and the 231-screen screenshot matrix still need pack wiring/review.
+- The full UI asset ZIP is delivered separately for review; no binary originals or user files were changed.
+
 ## 0.5.6 state safety and test audit stage (2 December 2026; draft)
 
 - The shared JSON loader preserves corrupt files in distinct .bak copies and queues a visible startup warning; missing files remain normal.
