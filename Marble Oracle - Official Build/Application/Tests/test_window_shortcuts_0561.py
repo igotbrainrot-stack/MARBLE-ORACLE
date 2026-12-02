@@ -26,6 +26,7 @@ root,scene=app.root,app.scene
 root.update()
 if scene.W == 0 or getattr(scene, 'need_build', False):
     scene.resized(*app.canvas_size())
+app._restore_last_workspace()   # run() schedules this after the first frame in production
 root.update()
 assert abs(root.winfo_width()-1000)<=3,root.geometry()
 assert abs(root.winfo_height()-650)<=3,root.geometry()
