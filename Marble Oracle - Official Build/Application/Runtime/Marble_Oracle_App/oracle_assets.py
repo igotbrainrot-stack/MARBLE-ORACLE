@@ -21,6 +21,8 @@ import io
 import itertools
 import json
 import os
+import datetime
+import shutil
 import struct
 import sys
 import tempfile
@@ -62,11 +64,37 @@ def asset(name, here=None):
     return None
 
 
+_CORRUPT_STATE_WARNINGS = []
+
+
+def pop_state_warnings():
+    """Drain the warnings recorded while loading state before a Tk window existed."""
+    out = list(_CORRUPT_STATE_WARNINGS)
+    _CORRUPT_STATE_WARNINGS.clear()
+    return out
+
+
 def load_json(name, default):
+    """Keep a non-destructive .bak of unreadable JSON before returning defaults."""
+    path = os.path.join(state_dir(), name)
     try:
-        with open(os.path.join(state_dir(), name), "r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
+        with open(path, "r", encoding="utf-8") as stream:
+            return json.load(stream)
+    except FileNotFoundError:
+        return default
+    except (ValueError, UnicodeError):
+        backup = path + '.bak'
+        if os.path.exists(backup):
+            stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%d-%H%M%S-%f')
+            backup = path + '.' + stamp + '.bak'
+        try:
+            shutil.copy2(path, backup)
+            note = f'{os.path.basename(path)} was unreadable; original saved to {os.path.basename(backup)}.'
+        except OSError:
+            note = f'{os.path.basename(path)} was unreadable; a backup could not be made.'
+        _CORRUPT_STATE_WARNINGS.append(note)
+        return default
+    except OSError:
         return default
 
 

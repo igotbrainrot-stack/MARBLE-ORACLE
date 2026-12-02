@@ -3098,6 +3098,13 @@ class WindowApp:
         self.errors = 0   # consecutive rendering failures, not lifetime total
         self._callback_errors = 0
         root.report_callback_exception = self._report_callback_error
+        from oracle_assets import pop_state_warnings
+        warnings = pop_state_warnings()
+        if warnings:
+            self._last_callback_details = '\n'.join(warnings)
+            self._callback_log_path = os.path.join(state_dir(), 'callback_error.log')
+            root.after_idle(lambda: self._show_callback_error_notice(
+                message='A saved settings file was unreadable; its original was backed up.'))
         self.full = False
         self._shape_after = None
         # A Tk PhotoImage with transparent corners does not punch holes in a
@@ -3382,8 +3389,8 @@ class WindowApp:
         except Exception:
             pass               # showing an error must never cause a second callback failure
 
-    def _show_callback_error_notice(self):
-        """A visible, dismissible banner with Copy details and Open log actions."""
+    def _show_callback_error_notice(self, message=None):
+        """A visible, dismissible banner for a callback exception or recovered state."""
         from oggcultist_design_system import COLOR as colour
         import tkinter as tk
         if not self.root.winfo_exists():
@@ -3402,7 +3409,7 @@ class WindowApp:
                           highlightthickness=1, padx=12, pady=8)
         self._callback_notice = banner
         banner.place(relx=.5, y=8, anchor='n', relwidth=.82)
-        tk.Label(banner, text='Something went wrong in ' + name + '.',
+        tk.Label(banner, text=message or ('Something went wrong in ' + name + '.'),
                  bg=colour['raised'], fg=colour['danger_text'], font=('TkDefaultFont', 10, 'bold'),
                  anchor='w').pack(side='left', fill='x', expand=True, padx=(0, 10))
         def copy_details():
@@ -3410,14 +3417,17 @@ class WindowApp:
             parent.clipboard_append(self._last_callback_details)
         def open_log():
             path = getattr(self, '_callback_log_path', '')
-            if not os.path.isfile(path):
-                return
-            if os.name == 'nt':
-                os.startfile(path)
-            else:
-                import subprocess
-                subprocess.Popen(['xdg-open', path], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        for caption, action in (('Copy details', copy_details), ('Open log', open_log),
+            target = path if os.path.isfile(path) and not message else state_dir()
+            try:
+                if os.name == 'nt':
+                    os.startfile(target)
+                else:
+                    import subprocess
+                    subprocess.Popen(['xdg-open', target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                self.scene.say('Could not open the folder; use the state folder in the setup window.', 6)
+        for caption, action in (('Copy details', copy_details),
+                                ('Open folder' if message else 'Open log', open_log),
                                 ('Dismiss', banner.destroy)):
             tk.Button(banner, text=caption, command=action, relief='flat', bd=0, padx=7, pady=3,
                       bg=colour['control'], fg=colour['text'], cursor='hand2').pack(side='left', padx=3)

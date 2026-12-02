@@ -1,6 +1,15 @@
 # Handover: Marble Oracle 0.5.5
 
 
+## 0.5.6 state safety and test audit stage (2 December 2026; draft)
+
+- The shared JSON loader preserves corrupt files in distinct .bak copies and queues a visible startup warning; missing files remain normal.
+- Appearance and Welcome settings use the shared loader, and Welcome writes are atomic.
+- Callback error banners support an Open folder recovery action without triggering a new exception when the opener is missing.
+- Linux and Windows CI now run Oggcultist's 39-module pytest suite; failures will be reported rather than skipped.
+- test_state_recovery_0562.py covers the malformed-file and banner cases.
+- Other embedded-app state writers and physical hardware checks still require audit.
+
 ## 0.5.6 navigation stage (2 December 2026; draft)
 
 - Saves/restores standard-window size, position, maximised state and last workspace in an atomic state JSON file; impossible screen coordinates are clamped or centred. Does not interfere with the CRT, wallpaper or fullscreen modes.
